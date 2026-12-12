@@ -1,0 +1,106 @@
+name: Record downloads
+
+# Once a day, save each release's GitHub download counts to the download-stats branch,
+# so the history survives. GitHub itself only shows the running total.
+# This reads public release counters only; the app and extension stay network-free.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: record-downloads
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    name: Snapshot release download counts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Load the previous snapshots
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir stats
+          # Start fresh only when the branch is truly missing; any other error stops the run,
+          # so a hiccup can never replace the saved history with a single day.
+          if ! out=$(gh api "repos/$GH_REPO/branches/download-stats" --silent 2>&1); then
+            grep -q "HTTP 404" <<<"$out" || { echo "$out"; exit 1; }
+            echo "No download-stats branch yet; starting fresh."
+            exit 0
+          fi
+          gh api "repos/$GH_REPO/contents/downloads.csv?ref=download-stats" \
+            -H "Accept: application/vnd.github.raw" > stats/downloads.csv
+          echo "Loaded $(($(wc -l < stats/downloads.csv) - 1)) earlier rows."
+      - name: Record today's counts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/record-downloads.ts stats
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: download-stats
+          path: stats/
+          retention-days: 1
+          if-no-files-found: error
+
+  save:
+    name: Save the snapshot to download-stats
+    needs: snapshot
+    if: ${{ github.repository == 'paarths-collab/handoff' }}
+    # The only job with write access runs no third-party Actions: just the runner's own gh and git.
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Open the download-stats branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh auth setup-git
+          url="https://github.com/$GH_REPO.git"
+          code=0; git ls-remote --exit-code --heads "$url" download-stats >/dev/null || code=$?
+          if [ "$code" = 0 ]; then
+            git clone -q --depth=1 --branch download-stats "$url" stats
+          elif [ "$code" = 2 ]; then
+            git init -q -b download-stats stats
+            git -C stats remote add origin "$url"
+          else
+            exit "$code"
+          fi
+      - name: Copy in today's snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --name download-stats --dir new
+          old=$( [ -f stats/downloads.csv ] && wc -l < stats/downloads.csv || echo 0 )
+          new=$(wc -l < new/downloads.csv)
+          [ "$new" -ge "$old" ] || { echo "Refusing to shrink history from $old to $new lines."; exit 1; }
+          cp new/downloads.csv new/README.md stats/
+      - name: Commit and push
+        working-directory: stats
+        run: |
+          git add downloads.csv README.md
+          if git diff --cached --quiet; then
+            echo "No change since the last snapshot."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Record downloads for $(date -u +%F)"
+          git push -q origin HEAD:download-stats

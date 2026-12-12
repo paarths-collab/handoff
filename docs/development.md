@@ -69,6 +69,7 @@ flowchart LR
 - **To release:** on an up-to-date `main` with no uncommitted changes, run `pnpm release patch` (or `minor`, `major`, or an exact version like `1.2.3`). It updates the version in all 9 places, commits, tags `vX.Y.Z`, pushes and starts **Draft desktop release**. When the draft is ready, add notes and publish it. Use `pnpm release patch --dry-run` to see the changes first (`git checkout .` undoes them).
 - To build a Windows download yourself on Windows x64 (Rust MSVC, Visual Studio C++ Build Tools): `pnpm install --frozen-lockfile` then `pnpm package:windows`.
 - Builds use ad hoc macOS signing; Apple notarization and Windows code signing are not configured yet.
+- **Download counts:** **Record downloads** runs daily and saves each release's GitHub download count to the [`download-stats`](https://github.com/paarths-collab/handoff/tree/download-stats) branch, with a summary table and daily history. Run it by hand from the Actions tab to update now. It reads only GitHub's public release counters; the app and extension still make no network requests.
 
 ### More
 
