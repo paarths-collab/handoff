@@ -52,7 +52,7 @@ jobs:
         with:
           name: download-stats
           path: stats/
-          retention-days: 1
+          retention-days: 30
           if-no-files-found: error
 
   save:
@@ -94,6 +94,8 @@ jobs:
           cp new/downloads.csv new/README.md stats/
       - name: Commit and push
         working-directory: stats
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git add downloads.csv README.md
           if git diff --cached --quiet; then
