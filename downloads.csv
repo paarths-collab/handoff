@@ -1,0 +1,13 @@
+date,release,asset,downloads
+2026-12-29,v1.0.0,handoff-1.0.0-macos-universal.dmg,2
+2026-12-29,v1.0.0,handoff-1.0.0-windows-x64.zip,1
+2026-12-29,v1.0.0,SHA256SUMS.txt,2
+2026-12-29,v1.0.1,handoff-1.0.1-macos-universal.dmg,2
+2026-12-29,v1.0.1,handoff-1.0.1-windows-x64.zip,1
+2026-12-29,v1.0.1,SHA256SUMS.txt,2
+2026-12-29,v1.0.2,handoff-1.0.2-macos-universal.dmg,2
+2026-12-29,v1.0.2,handoff-1.0.2-windows-x64.zip,1
+2026-12-29,v1.0.2,SHA256SUMS.txt,2
+2026-12-29,v1.0.3,handoff-1.0.3-macos-universal.dmg,9
+2026-12-29,v1.0.3,handoff-1.0.3-windows-x64.zip,5
+2026-12-29,v1.0.3,SHA256SUMS.txt,6
