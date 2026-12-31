@@ -1,6 +1,6 @@
 # Handoff downloads
 
-Updated 2026-12-30. Counts installer downloads (`.dmg` and `.zip`) from GitHub Releases; the checksum file is left out. A download is not a unique person: your own test installs and repeat downloads are included.
+Updated 2026-12-31. Counts installer downloads (`.dmg` and `.zip`) from GitHub Releases; the checksum file is left out. A download is not a unique person: your own test installs and repeat downloads are included.
 
 **23 installer downloads in total**, 0 new since 2026-12-29.
 
@@ -15,6 +15,7 @@ Updated 2026-12-30. Counts installer downloads (`.dmg` and `.zip`) from GitHub R
 
 | Date | Total | Change |
 |---|---|---|
+| 2026-12-31 | 23 | +0 |
 | 2026-12-30 | 23 | +0 |
 | 2026-12-29 | 23 | first day |
 
